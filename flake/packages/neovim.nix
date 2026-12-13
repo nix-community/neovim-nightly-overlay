@@ -44,6 +44,12 @@ in
   version = "${neovim-src.shortRev or "dirty"}";
   inherit src;
 
+  # Neovim replaced libvterm with libghostty-vt
+  # https://github.com/neovim/neovim/pull/43184
+  buildInputs = (oa.buildInputs or [ ]) ++ [
+    pkgs.libghostty-vt
+  ];
+
   # Workaround: nixpkgs applies CVE-2026-11487.patch, but the fix is already
   # part of nightly (neovim/neovim@f83e0dca), so it fails as already applied.
   # Remove once nixpkgs drops the patch (NixOS/nixpkgs#530655).
