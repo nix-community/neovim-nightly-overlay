@@ -81,6 +81,33 @@ in
     export XDG_RUNTIME_DIR="$(mktemp -d)"
   '';
 
+  nativeCheckInputs = (oa.nativeCheckInputs or [ ]) ++ [
+    # Some nested nvim instances fall back to $HOME/.local/state/nvim/logs, and on darwin the
+    # "not accessible" warning ends up on screen and breaks highlight tests.
+    # The socket path length is not an issue here, as XDG_RUNTIME_DIR is set explicitly.
+    pkgs.writableTmpDirAsHomeHook
+  ];
+
+  checkPhase = ''
+    runHook preCheck
+  ''
+  # tests listen socket gets created here. not using writableTmpDirAsHomeHook
+  # as this path can be too long for the listen socket creation
+  + ''
+    export XDG_RUNTIME_DIR="$NIX_BUILD_TOP/tests"
+    mkdir -p "$XDG_RUNTIME_DIR"
+  ''
+  # Neovim dropped the per-group `functionaltest__<group>` cmake targets that
+  # nixpkgs' checkPhase relies on (`make functionaltest__treesitter`).
+  # https://github.com/neovim/neovim/pull/43292
+  # Select the treesitter test group through TEST_FILE instead.
+  + ''
+    TEST_FILE=test/functional/treesitter make functionaltest
+  ''
+  + ''
+    runHook postCheck
+  '';
+
   preConfigure = ''
     ${oa.preConfigure}
   ''
