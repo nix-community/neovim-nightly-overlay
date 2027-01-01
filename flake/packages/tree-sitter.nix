@@ -4,7 +4,7 @@
   neovim-dependencies,
 }:
 let
-  cargoHash = "sha256-c6+j/y99XqoJSB90z5lsIQsVSY2FgzmSu/r/v5TzzjQ=";
+  cargoHash = "sha256-WZjR5HWPGisLmkEEZ0o/TcWDEyZhJ7M+7e0GBsXI62Q=";
 in
 pkgs.tree-sitter.overrideAttrs (oa: {
   src = neovim-dependencies.treesitter;
